@@ -1,0 +1,220 @@
+class UI {
+    static elements = {
+        loadingOverlay: document.getElementById('loading-overlay'),
+        headerName: document.getElementById('header-name'),
+        heroTitle: document.getElementById('hero-title'),
+        heroSubtitle: document.getElementById('hero-subtitle'),
+        aboutBio: document.getElementById('about-bio'),
+        socialLinks: document.getElementById('social-links'),
+        skillsGrid: document.getElementById('skills-grid'),
+        projectsGrid: document.getElementById('projects-grid'),
+        contactInfo: document.getElementById('contact-info'),
+        quickLinks: document.getElementById('quick-links'),
+        mobileMenuButton: document.getElementById('mobile-menu-button'),
+        mobileMenu: document.getElementById('mobile-menu'),
+        currentYear: document.getElementById('current-year'),
+    };
+
+    static setLoading(isLoading) {
+        this.elements.loadingOverlay.style.display = isLoading ? 'flex' : 'none';
+    }
+
+    static updateProfile(profile) {
+        this.elements.headerName.textContent = profile.nickname;
+        this.elements.heroTitle.textContent = profile.full_name;
+        this.elements.heroSubtitle.textContent = profile.professional_title;
+        // Format and split bio into paragraphs
+        const formattedBio = profile.bio
+            .split(/\. (?=[A-Z])/)
+            .map(sentence => {
+                // Highlight key terms
+                return sentence.replace(
+                    /(JavaScript|TypeScript|Node\.js|Express\.js|Python|FastAPI|AI Engineer|LangGraph|Backend Developer)/g,
+                    '<span class="bio-highlight">$1</span>'
+                );
+            })
+            .reduce((paragraphs, sentence, index, array) => {
+                // Group sentences into paragraphs (3-4 sentences each)
+                const paragraphIndex = Math.floor(index / 3);
+                if (!paragraphs[paragraphIndex]) {
+                    paragraphs[paragraphIndex] = [];
+                }
+                paragraphs[paragraphIndex].push(sentence + (index < array.length - 1 ? '.' : ''));
+                return paragraphs;
+            }, [])
+            .map(paragraph => `<p>${paragraph.join(' ')}</p>`)
+            .join('');
+
+        this.elements.aboutBio.innerHTML = formattedBio;
+
+        // Update social links
+        this.elements.socialLinks.innerHTML = profile.social_links.map(link => `
+            <a href="${link.url}" 
+               target="_blank" 
+               rel="noopener noreferrer" 
+               class="inline-flex items-center space-x-2 px-4 py-2 bg-gray-800 hover:bg-gray-700 rounded-lg transition-colors">
+                <i class="fab fa-${link.platform.toLowerCase()}"></i>
+                <span>${link.platform}</span>
+            </a>
+        `).join('');
+
+        // Update contact info
+        this.elements.contactInfo.innerHTML = `
+            <div class="space-y-4">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-envelope text-blue-500"></i>
+                    <a href="mailto:${profile.email}" class="hover:text-blue-500 transition-colors">
+                        ${profile.email}
+                    </a>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-phone text-blue-500"></i>
+                    <a href="tel:${profile.contact.phone_no}" class="hover:text-blue-500 transition-colors">
+                        ${profile.contact.phone_no}
+                    </a>
+                </div>
+                <div class="flex items-center space-x-3">
+                    <i class="fab fa-whatsapp text-blue-500"></i>
+                    <a href="https://wa.me/${profile.contact.whatsapp}" class="hover:text-blue-500 transition-colors">
+                        WhatsApp
+                    </a>
+                </div>
+            </div>
+        `;
+    }
+
+    static updateSkills(skills) {
+        // Group skills by category
+        const categories = {};
+        skills.forEach(skill => {
+            const category = skill.category || 'Other';
+            if (!categories[category]) {
+                categories[category] = [];
+            }
+            categories[category].push(skill);
+        });
+
+        // Create HTML for each category
+        this.elements.skillsGrid.innerHTML = Object.entries(categories)
+            .map(([category, categorySkills]) => `
+                <div class="col-span-full skill-category animate-fade-in">
+                    <h3 class="skill-category-title">
+                        <i class="fas ${this.getCategoryIcon(category)} mr-2"></i>
+                        ${category}
+                    </h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        ${categorySkills.map(skill => `
+                            <div class="glass-card p-6 rounded-lg space-y-4 hover-card">
+                                <div class="flex justify-between items-center">
+                                    <h4 class="text-lg font-semibold code-font">${skill.name}</h4>
+                                    <span class="text-sm text-indigo-300 code-font">${CONFIG.SKILL_LEVELS[skill.level - 1]}</span>
+                                </div>
+                                <div class="skill-level-bar">
+                                    <div class="skill-level-progress" 
+                                         style="width: ${(skill.level / 5) * 100}%"></div>
+                                </div>
+                            </div>
+                        `).join('')}
+                    </div>
+                </div>
+            `).join('');
+    }
+
+    static getCategoryIcon(category) {
+        const icons = {
+            'Frontend': 'fa-desktop',
+            'Backend': 'fa-server',
+            'Database': 'fa-database',
+            'DevOps': 'fa-gear',
+            'AI/ML': 'fa-brain',
+            'Mobile': 'fa-mobile',
+            'Cloud': 'fa-cloud',
+            'Other': 'fa-code'
+        };
+        return icons[category] || 'fa-code';
+    }
+    static updateProjects(projects) {
+        this.elements.projectsGrid.innerHTML = projects.map(project => `
+            <div class="project-card glass-card p-8 rounded-lg space-y-6 animate-fade-up">
+                <div class="flex items-start justify-between">
+                    <div>
+                        <h3 class="text-2xl font-bold mb-2">${project.title}</h3>
+                        <p class="text-accents-6 leading-relaxed">${project.description}</p>
+                    </div>
+                    <span class="tag ${this.getStatusColor(project.status)}">
+                        ${project.status}
+                    </span>
+                </div>
+                
+                <div class="flex flex-wrap gap-2">
+                    ${project.tech_stack ? project.tech_stack.map(tech => `
+                        <span class="tag">${tech}</span>
+                    `).join('') : ''}
+                </div>
+
+                <div class="flex flex-wrap gap-6 pt-4">
+                    <a href="${project.github_url}" 
+                       target="_blank" 
+                       rel="noopener noreferrer"
+                       class="contact-item inline-flex items-center space-x-2">
+                        <i class="fab fa-github text-lg"></i>
+                        <span class="font-medium">GitHub</span>
+                    </a>
+                    ${project.live_url ? `
+                        <a href="${project.live_url}" 
+                           target="_blank" 
+                           rel="noopener noreferrer"
+                           class="contact-item inline-flex items-center space-x-2">
+                            <i class="fas fa-external-link-alt text-lg"></i>
+                            <span class="font-medium">Live Demo</span>
+                        </a>
+                    ` : ''}
+                    <a href="${project.docs_url}" 
+                       target="_blank" 
+                       rel="noopener noreferrer"
+                       class="contact-item inline-flex items-center space-x-2">
+                        <i class="fas fa-book text-lg"></i>
+                        <span class="font-medium">Documentation</span>
+                    </a>
+                </div>
+            </div>
+        `).join('');
+    }
+
+    static getStatusColor(status) {
+        switch (status) {
+            case 'Completed':
+                return 'bg-success/10 text-success border-success/20';
+            case 'Ongoing':
+                return 'bg-warning/10 text-warning border-warning/20';
+            case 'Canceled':
+                return 'bg-error/10 text-error border-error/20';
+            default:
+                return '';
+        }
+    }
+
+    static initializeEventListeners() {
+        // Mobile menu toggle
+        this.elements.mobileMenuButton.addEventListener('click', () => {
+            const mobileMenu = this.elements.mobileMenu;
+            const isHidden = mobileMenu.classList.contains('hidden');
+            
+            if (isHidden) {
+                mobileMenu.classList.remove('hidden');
+            } else {
+                mobileMenu.classList.add('hidden');
+            }
+        });
+
+        // Close mobile menu when clicking a link
+        this.elements.mobileMenu.querySelectorAll('a').forEach(link => {
+            link.addEventListener('click', () => {
+                this.elements.mobileMenu.classList.add('hidden');
+            });
+        });
+
+        // Set current year in footer
+        this.elements.currentYear.textContent = new Date().getFullYear();
+    }
+}
