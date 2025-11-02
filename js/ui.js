@@ -85,53 +85,51 @@ class UI {
 
     static updateSkills(skills) {
         // Group skills by category
-        const categories = {};
-        skills.forEach(skill => {
+        const skillsByCategory = skills.reduce((acc, skill) => {
             const category = skill.category || 'Other';
-            if (!categories[category]) {
-                categories[category] = [];
+            if (!acc[category]) {
+                acc[category] = [];
             }
-            categories[category].push(skill);
-        });
+            acc[category].push(skill);
+            return acc;
+        }, {});
 
         // Create HTML for each category
-        this.elements.skillsGrid.innerHTML = Object.entries(categories)
+        this.elements.skillsGrid.innerHTML = Object.entries(skillsByCategory)
             .map(([category, categorySkills]) => `
-                <div class="col-span-full skill-category animate-fade-in">
-                    <h3 class="skill-category-title">
-                        <i class="fas ${this.getCategoryIcon(category)} mr-2"></i>
-                        ${category}
-                    </h3>
-                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <div class="w-full mb-8 last:mb-0 animate-fade-in">
+                    <div class="flex items-center mb-4 gap-3">
+                        <div class="flex-shrink-0 w-12 h-12 sm:w-10 sm:h-10 flex items-center justify-center rounded-lg bg-indigo-500/10 text-indigo-400">
+                            <i class="fas ${this.getCategoryIcon(category)} text-xl"></i>
+                        </div>
+                        <h3 class="text-xl sm:text-2xl font-bold text-gray-100">${category}</h3>
+                    </div>
+                    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4 
+                                pl-4 border-l border-indigo-500/20">
                         ${categorySkills.map(skill => `
-                            <div class="glass-card p-6 rounded-lg space-y-4 hover-card">
-                                <div class="flex justify-between items-center">
-                                    <h4 class="text-lg font-semibold code-font">${skill.name}</h4>
-                                    <span class="text-sm text-indigo-300 code-font">${CONFIG.SKILL_LEVELS[skill.level - 1]}</span>
-                                </div>
-                                <div class="skill-level-bar">
-                                    <div class="skill-level-progress" 
-                                         style="width: ${(skill.level / 5) * 100}%"></div>
-                                </div>
+                            <div class="bg-gray-800/30 backdrop-blur-sm p-4 rounded hover:bg-gray-800/40 
+                                      transition-all duration-300 flex items-center">
+                                <h4 class="text-base sm:text-lg font-medium text-gray-100">
+                                    ${skill.name}
+                                </h4>
                             </div>
                         `).join('')}
                     </div>
                 </div>
             `).join('');
     }
-
+    
     static getCategoryIcon(category) {
         const icons = {
-            'Frontend': 'fa-desktop',
-            'Backend': 'fa-server',
-            'Database': 'fa-database',
-            'DevOps': 'fa-gear',
-            'AI/ML': 'fa-brain',
-            'Mobile': 'fa-mobile',
-            'Cloud': 'fa-cloud',
-            'Other': 'fa-code'
+            'Backend Development': 'fa-server',
+            'AI Engineering': 'fa-brain',
+            'Cloud & DevOps': 'fa-cloud',
+            'Programming Langugage': 'fa-code',
+            'Development Tools': 'fa-tools',
+            'Web Technologies': 'fa-globe',
+            'Other': 'fa-cube'
         };
-        return icons[category] || 'fa-code';
+        return icons[category] || 'fa-cube';
     }
     static updateProjects(projects) {
         this.elements.projectsGrid.innerHTML = projects.map(project => `

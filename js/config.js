@@ -6,5 +6,5 @@ const CONFIG = {
         SKILLS: '/clients/skills',
         PROJECTS: '/clients/projects',
     },
-    SKILL_LEVELS: ['Novice', 'Beginner', 'Intermediate', 'Advanced', 'Expert'],
+    // Skill levels removed as per API update
 };
