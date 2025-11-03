@@ -15,8 +15,28 @@ class UI {
         currentYear: document.getElementById('current-year'),
     };
 
-    static setLoading(isLoading) {
-        this.elements.loadingOverlay.style.display = isLoading ? 'flex' : 'none';
+    static setInitialLoadingState(isLoading) {
+        // Update loading state only for skills and projects sections
+        const skillsSection = document.querySelector('#skills');
+        const projectsSection = document.querySelector('#projects');
+        
+        if (isLoading) {
+            skillsSection.classList.add('loading-section');
+            projectsSection.classList.add('loading-section');
+        } else {
+            skillsSection.classList.remove('loading-section');
+            projectsSection.classList.remove('loading-section');
+        }
+        
+        this.elements.loadingOverlay.style.display = 'none';
+    }
+
+    static showError(message) {
+        const errorDiv = document.createElement('div');
+        errorDiv.className = 'fixed top-4 right-4 bg-red-500 text-white px-6 py-3 rounded shadow-lg';
+        errorDiv.textContent = message;
+        document.body.appendChild(errorDiv);
+        setTimeout(() => errorDiv.remove(), 5000);
     }
 
     static updateProfile(profile) {

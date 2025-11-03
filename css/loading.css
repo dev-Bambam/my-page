@@ -1,0 +1,19 @@
+.loading-section {
+    position: relative;
+    min-height: 200px;
+}
+
+.loading-section::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(110deg, #1a1a1a 30%, #252525 50%, #1a1a1a 70%);
+    background-size: 200% 100%;
+    animation: loading-pulse 1.5s ease-in-out infinite;
+    border-radius: 0.5rem;
+}
+
+@keyframes loading-pulse {
+    0% { background-position: 200% 0; }
+    100% { background-position: -200% 0; }
+}
