@@ -1,5 +1,5 @@
 const CONFIG = {
-    BASE_URL: 'https://fastapi-portfolio-backend.onrender.com/api/v1',
+    BASE_URL: 'https://fastapi-portfolio-backend-new.onrender.com/api/v1',
     ENDPOINTS: {
         // Public endpoints
         PROFILE: '/clients/profiles',
